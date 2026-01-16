@@ -1,65 +1,120 @@
-import Image from "next/image";
+"use client";
 
-export default function Home() {
-  return (
-    <div className="flex min-h-screen items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex min-h-screen w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
+import { Form, Input, Button, Typography, Card, Row, Col, Image, Divider, message } from 'antd';
+import { useRouter } from 'next/navigation';
+import { useAuth } from '../contexts/AuthContext';
+import axios from 'axios';
+import { useState } from 'react';
+
+const { Title, Text, Link } = Typography;
+interface LoginValues {
+    email?: string;
+    password?: string;
+}
+
+export default function LoginPage() {
+    const [form] = Form.useForm();
+    const router = useRouter();
+    const { login } = useAuth();
+    const [loadingLogin, setLoadingLogin] = useState(false);
+
+    const emailValue = Form.useWatch('email', form);
+
+    async function handleSubmit(values: LoginValues) {
+        setLoadingLogin(true);
+        try {
+            await login(values);
+        } catch (error: unknown) {
+            if (axios.isAxiosError(error)) {
+                message.error(error.response?.data?.message ?? "Erro ao tentar fazer login.");
+            } else {
+                message.error("Ocorreu um erro inesperado.");
+            }
+        } finally {
+            setLoadingLogin(false);
+        }
+    }
+
+    return (
+        <div style={{ backgroundColor: '#f6f4f1', minHeight: '100vh' }}>
+            <Row justify={'space-between'} align={'bottom'} style={{ padding: '10px' }}>
+                <Image src="/group.svg" alt="Logo" width={44} />
+                <Button
+                    type="primary"
+                    style={{ backgroundColor: '#000', borderRadius: '5px', fontWeight: 'bold' }}
+                    onClick={() => router.push('/cadastro')}
+                >
+                    Cadastre-se
+                </Button>
+            </Row>
+
+            <Divider />
+
+            <Row justify="center" align="middle" style={{ marginTop: '100px' }}>
+                <Col xs={22} sm={16} md={12} lg={8}>
+                    <div style={{ textAlign: 'center', marginBottom: '30px' }}>
+                        <Title level={2} style={{ fontWeight: 'bold' }}>Entre na sua conta</Title>
+                    </div>
+
+                    <Card style={{ borderRadius: '8px', border: '1px solid #e8e8e8' }}>
+                        <Form
+                            form={form}
+                            layout="vertical"
+                            onFinish={handleSubmit}
+                            requiredMark={false}
+                        >
+                            <Form.Item
+                                name="email"
+                                label={<Text strong>E-mail <Text type="secondary" style={{ fontWeight: 'normal' }}>(Obrigatório)</Text></Text>}
+                                rules={[{ required: true, message: 'Por favor, insira seu e-mail' }, { type: 'email', message: 'E-mail inválido' }]}
+                            >
+                                <Input placeholder="Insira seu e-mail" style={{ height: '45px', borderRadius: '5px' }} />
+                            </Form.Item>
+
+                            {emailValue && (
+                                <Form.Item
+                                    name="password"
+                                    label={<Text strong>Senha <Text type="secondary" style={{ fontWeight: 'normal' }}>(Obrigatório)</Text></Text>}
+                                    rules={[{ required: true, message: 'Por favor, insira sua senha' }]}
+                                    initialValue=""
+                                >
+                                    <Input.Password placeholder="Insira sua senha" style={{ height: '45px', borderRadius: '5px' }} />
+                                </Form.Item>
+                            )}
+
+                            <Form.Item>
+                                <Button
+                                    type="primary"
+                                    htmlType="submit"
+                                    block
+                                    style={{
+                                        height: '45px',
+                                        backgroundColor: emailValue ? '#000' : '#d9d9d9',
+                                        borderColor: emailValue ? '#000' : '#d9d9d9',
+                                        color: emailValue ? '#fff' : '#8c8c8c',
+                                        borderRadius: '5px',
+                                        fontWeight: 'bold',
+                                        marginTop: '10px'
+                                    }}
+                                    disabled={!emailValue || loadingLogin}
+                                >
+                                    {loadingLogin ? 'Carregando...' : 'Acessar conta'}
+                                </Button>
+                            </Form.Item>
+
+                            <Row
+                                justify="space-between"
+                                align="middle"
+                            >
+                                <Text type="secondary">Ainda não tem um cadastro? </Text>
+                                <Link onClick={() => router.push('/cadastro')} style={{ color: '#000', fontWeight: 'bold', textDecoration: 'underline' }}>
+                                    Cadastre-se
+                                </Link>
+                            </Row>
+                        </Form>
+                    </Card>
+                </Col>
+            </Row>
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
-    </div>
-  );
+    );
 }
