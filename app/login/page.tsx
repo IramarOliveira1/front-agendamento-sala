@@ -84,7 +84,7 @@ export default function LoginAdminPage() {
                 htmlType="submit"
                 block
                 disabled={loadingLogin}
-                style={{ backgroundColor: '#000', borderColor: '#000' }}
+                style={{ backgroundColor: '#000', borderColor: '#000', color: '#fff', }}
               >
                 {loadingLogin ? 'Carregando...' : 'Acessar conta'}
               </Button>
