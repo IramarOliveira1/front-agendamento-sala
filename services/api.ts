@@ -29,9 +29,9 @@ api.interceptors.response.use(
             localStorage.removeItem('user');
             localStorage.removeItem('token');
 
-            if (typeof window !== 'undefined') {
-                window.location.href = '/';
-            }
+            // if (typeof window !== 'undefined') {
+            //     window.location.href = '/';
+            // }
         }
 
         return Promise.reject(error);

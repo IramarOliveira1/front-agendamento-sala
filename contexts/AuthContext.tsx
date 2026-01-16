@@ -4,6 +4,8 @@ import React, { createContext, useCallback, useContext, useEffect, useState } fr
 import { useRouter } from "next/navigation";
 import api from "../services/api";
 import Cookie from 'js-cookie';
+import axios from "axios";
+import { message } from "antd";
 
 interface LoginValues {
     email?: string;
@@ -77,17 +79,25 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     }, [logout]);
 
     async function login({ email, password }: LoginValues) {
-        const response = await api.post('/login', { email, password })
+        try {
+            const response = await api.post('/login', { email, password });
 
-        localStorage.setItem("token", response.data.token);
-        localStorage.setItem("user", JSON.stringify(response.data.client));
+            localStorage.setItem("token", response.data.token);
+            localStorage.setItem("user", JSON.stringify(response.data.client));
+            Cookie.set('token', response.data.token, { expires: 1, path: '/' });
+            Cookie.set('isAdmin', String(response.data.client.isAdmin), { expires: 1, path: '/' });
 
-        Cookie.set('token', response.data.token, { expires: 1, path: '/' });
-        Cookie.set('isAdmin', String(response.data.client.isAdmin), { expires: 1, path: '/' });
-        setToken(response.data.token);
-        setUser(response.data.client);
+            setToken(response.data.token);
+            setUser(response.data.client);
 
-        router.push("/agendamentos");
+            router.push("/agendamentos");
+        } catch (error: unknown) {
+            if (axios.isAxiosError(error)) {
+                message.error(error.response?.data?.message ?? "Erro ao fazer login");
+            } else {
+                message.error("Ocorreu um erro inesperado.");
+            }
+        }
     }
 
     async function updateUser(data: Client) {

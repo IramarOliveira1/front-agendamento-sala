@@ -176,7 +176,8 @@ export default function RegisterPage() {
                     height: '50px',
                     borderRadius: '5px',
                     fontWeight: 'bold',
-                    border: 'none'
+                    border: 'none',
+                    color: '#FFF'
                   }}
                 >
                   {loadingSubmit ? 'Salvando...' : 'Cadastrar-se'}
